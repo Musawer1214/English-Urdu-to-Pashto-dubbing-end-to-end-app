@@ -19,6 +19,9 @@ from .wav2lip_service import Wav2LipRunner
 
 @dataclass(slots=True)
 class PipelineResult:
+    """
+    Data class representing the result of a video dubbing pipeline run.
+    """
     job_dir: Path
     source_audio: Path
     translated_audio: Path
@@ -29,6 +32,12 @@ class PipelineResult:
 
 
 class VideoDubPipeline:
+    """
+    Orchestrates the end-to-end video dubbing pipeline.
+
+    This includes audio extraction, speaker gender detection, translation,
+    TTS synthesis, audio alignment, and optional lip-sync.
+    """
     def __init__(
         self,
         config: PipelineConfig,
@@ -50,6 +59,23 @@ class VideoDubPipeline:
             raise PipelineCancelledError("Pipeline cancelled by user.")
 
     def run(self, input_video: Path, output_root: Path | None = None, progress_fn: ProgressFn | None = None) -> PipelineResult:
+        """
+        Runs the full dubbing pipeline for a single video.
+
+        Args:
+            input_video (Path): Path to the input video file.
+            output_root (Path, optional): Directory where the output folder will be created.
+                Defaults to the configured OUTPUTS_DIR.
+            progress_fn (ProgressFn, optional): Callback for reporting progress (0.0 to 1.0).
+
+        Returns:
+            PipelineResult: Objects containing paths to generated artifacts.
+
+        Raises:
+            FileNotFoundError: If the input video does not exist.
+            PipelineCancelledError: If the pipeline is cancelled by the user.
+            RuntimeError: If any critical stage of the pipeline fails.
+        """
         progress = progress_fn or (lambda *_: None)
         ensure_layout()
         if output_root is None:

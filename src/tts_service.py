@@ -17,6 +17,10 @@ from .utils import LogFn, PipelineCancelledError, run_command
 
 
 class PashtoTTSService:
+    """
+    Handles text-to-speech synthesis for Pashto using edge-tts (cloud)
+    with a fallback to eSpeak (local).
+    """
     def __init__(self, cfg: PipelineConfig, log_fn: LogFn | None = None) -> None:
         self.cfg = cfg
         self.log_fn = log_fn
@@ -211,6 +215,19 @@ class PashtoTTSService:
         temp_dir: Path,
         cancel_event: threading.Event | None = None,
     ) -> None:
+        """
+        Synthesizes multiple text segments into a single Pashto WAV file.
+
+        Args:
+            segments (list[TextSegment]): List of text segments to synthesize.
+            out_wav (Path): Path where the final concatenated WAV will be saved.
+            temp_dir (Path): Directory for storing intermediate chunk files.
+            cancel_event (threading.Event, optional): Event to signal cancellation.
+
+        Raises:
+            PipelineCancelledError: If the operation is cancelled.
+            RuntimeError: If synthesis fails for any chunk.
+        """
         temp_dir.mkdir(parents=True, exist_ok=True)
         chunk_files: list[Path] = []
 
