@@ -9,6 +9,9 @@ from .utils import LogFn, PipelineCancelledError, run_command
 
 
 class Wav2LipRunner:
+    """
+    Runner for Wav2Lip to perform lip-syncing of a video to a target audio file.
+    """
     def __init__(self, log_fn: LogFn | None = None) -> None:
         self.log_fn = log_fn
 
@@ -45,6 +48,21 @@ class Wav2LipRunner:
         dominant_box: tuple[int, int, int, int] | None = None,
         cancel_event: threading.Event | None = None,
     ) -> None:
+        """
+        Runs the Wav2Lip inference.
+
+        Args:
+            input_video (Path): Path to the source video.
+            input_audio (Path): Path to the target audio.
+            output_video (Path): Path where the lip-synced video will be saved.
+            device_policy (str): 'cpu' or 'cuda' (or 'auto').
+            dominant_box (tuple, optional): Face bounding box (y1, y2, x1, x2).
+            cancel_event (threading.Event, optional): Event to signal cancellation.
+
+        Raises:
+            PipelineCancelledError: If the operation is cancelled.
+            RuntimeError: If all Wav2Lip attempts fail.
+        """
         checkpoint = self.ensure_assets()
         output_video.parent.mkdir(parents=True, exist_ok=True)
         env = get_base_env()

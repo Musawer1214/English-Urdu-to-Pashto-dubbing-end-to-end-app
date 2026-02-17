@@ -37,6 +37,10 @@ class TranslationArtifacts:
 
 
 class SeamlessTranslator:
+    """
+    Handles speech-to-text and text-to-text translation using SeamlessM4T models.
+    Supports optional translation verification and terminology overrides.
+    """
     def __init__(self, cfg: PipelineConfig, log_fn: Callable[[str], None]) -> None:
         self.cfg = cfg
         self.log_fn = log_fn
@@ -307,6 +311,23 @@ class SeamlessTranslator:
         progress_fn: ProgressFn,
         cancel_event: threading.Event | None = None,
     ) -> TranslationArtifacts:
+        """
+        Translates an audio file into Pashto text and generates SRT and text files.
+
+        Args:
+            source_wav (Path): Path to the source mono WAV file (16k).
+            output_srt (Path): Path where the output SRT file will be saved.
+            output_text (Path): Path where the full translated text will be saved.
+            progress_fn (ProgressFn): Callback for progress reporting.
+            cancel_event (threading.Event, optional): Event to signal cancellation.
+
+        Returns:
+            TranslationArtifacts: Data object containing translation results and metadata.
+
+        Raises:
+            RuntimeError: If no audio samples are extracted or models fail to load.
+            PipelineCancelledError: If the operation is cancelled.
+        """
         self._ensure_not_cancelled(cancel_event)
         self._load_speech_once()
         assert self.speech_model is not None and self.processor is not None
